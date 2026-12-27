@@ -9,8 +9,7 @@
     bike: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h5l2-9h-3M16 11h3M3 12h6v-4H4z"/></svg>',
     plate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.500" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>'
   };
-  var leaf = ''; for (var i = 0; i < 13; i++) { var y = 30 + i * 24, l = 105 - Math.abs(i - 5) * 9; leaf += '<path d="M150 ' + y + 'q-' + l * .6 + ' -8 -' + l + ' ' + l * .55 + 'q' + l * .55 + ' -' + l * .3 + ' ' + l + ' -' + (l * .55 - 10) + 'zM150 ' + y + 'q' + l * .6 + ' -8 ' + l + ' ' + l * .55 + 'q-' + l * .55 + ' -' + l * .3 + ' -' + l + ' -' + (l * .55 - 10) + 'z"/>'; }
-  var palm = function (k) { return '<svg class="palm ' + k + '" viewBox="0 0 300 380" fill="currentColor" aria-hidden="true"><path d="M148 20h4l3 350h-10z"/>' + leaf + '</svg>'; };
+  var palm = function (k) { return '<img class="palm ' + k + '" src="media/palm.webp" alt="" aria-hidden="true">'; };
 
   function S() { return D.settings; }
   function save() { try { localStorage.setItem('av_cart', JSON.stringify(carts)); } catch (e) {} }
@@ -32,15 +31,15 @@
 
   /* ---------- первый экран ---------- */
   function home() {
-    var s = S(), hero = byId(s.heroItem) || D.items[0];
-    app.innerHTML = hbar() + '<main class="home">' + palm('a') + palm('b') +
-      '<svg width="0" height="0" style="position:absolute"><clipPath id="arch" clipPathUnits="objectBoundingBox"><path d="M.5 0C.53 .09 .66 .1 .69 .19 .8 .17 .87 .23 .87 .32 .96 .32 1 .39 1 .48V1H0V.48C0 .39 .04 .32 .13 .32 .13 .23 .2 .17 .31 .19 .34 .1 .47 .09 .5 0z"/></clipPath></svg>' +
+    var s = S();
+    app.innerHTML = hbar() + '<main class="home" id="scene"><canvas aria-hidden="true"></canvas>' + palm('a') + palm('b') +
       '<div class="wrap"><img class="logo" src="media/logo.webp" width="850" height="760" alt="Кафе «Австралия»">' +
-      '<div class="halal"><span class="ar" lang="ar" aria-hidden="true">حلال</span><b>ХАЛЯЛЬ</b><span>' + esc(s.halalText) + '</span></div>' +
-      '<h1>' + esc(s.slogan) + '</h1><div class="go">' +
+      '<h1><span class="slog">' + esc(s.slogan.replace(/\s+в\s+Сочи$/i, '')) + '</span> <span class="sochi">СОЧИ</span></h1>' +
+      '<div class="halal"><span class="ar" lang="ar" aria-hidden="true">حلال</span><b>ХАЛЯЛЬ</b><span>' + esc(s.halalText) + '</span></div><div class="go">' +
       '<button class="big fill" data-go="zal">' + I.hall + '<span><b>Меню кафе</b><small>Я сейчас в кафе, за столом</small></span></button>' +
       (s.delivery.on ? '<button class="big" data-go="dostavka">' + I.bike + '<span><b>Заказать доставку</b><small>Привезём домой или заберёте сами</small></span></button>' : '') + '</div>' +
-      '<div class="contacts">' + contacts() + '</div>' + (hero && hero.photo ? '<img class="dishpic" src="' + esc(A.src(hero.photo)) + '" alt="">' : '') + '</div></main>';
+      '<div class="contacts">' + contacts() + '</div></div></main>';
+    window.AVsea(document.getElementById('scene'), app.querySelector('.sochi'));
   }
   function contacts() {
     var s = S(), r = [];
@@ -58,11 +57,11 @@
       if (+dl.fee) n.push('Доставка <b>' + money(dl.fee) + '</b>'); if (+dl.freeFrom) n.push('Бесплатно от <b>' + money(dl.freeFrom) + '</b>');
       if (+dl.min) n.push('Заказ от <b>' + money(dl.min) + '</b>'); if (dl.time) n.push('<b>' + esc(dl.time) + '</b>'); if (dl.area) n.push(esc(dl.area));
       if (!n.length) n.push('Выберите блюда. Стоимость доставки подтвердим при заказе.');
-    } else n.push((table ? '<b>Стол ' + esc(table) + '.</b> ' : '') + 'Соберите заказ и покажите его официанту.');
+    } else n.push((table ? 'Стол ' + esc(table) + '. ' : '') + 'Соберите заказ и покажите его официанту.');
     app.innerHTML = hbar() + '<header class="top"><div class="wrap row"><button data-go="" aria-label="На главную"><img src="media/logo.webp" width="56" height="50" alt="Кафе «Австралия»"></button>' +
       (dl.on ? '<div class="mode"><button data-go="zal" aria-pressed="' + (mode === 'zal') + '">В кафе</button><button data-go="dostavka" aria-pressed="' + (mode === 'dostavka') + '">Доставка</button></div>' : '') + '</div>' +
       '<nav class="wrap chips" aria-label="Разделы меню">' + cs.map(function (x) { return '<button data-cat="' + x.c.id + '">' + esc(x.c.name) + '</button>'; }).join('') + '</nav></header>' +
-      '<main class="wrap"><p class="note">' + n.join(' · ') + '</p>' + cs.map(function (x, k) {
+      '<main class="wrap"><div class="shore">' + palm('a') + palm('b') + '<b>Сочи</b><p>' + n.join(' · ') + '</p></div>' + cs.map(function (x, k) {
         return '<section class="cat" id="c-' + x.c.id + '"><h2>' + esc(x.c.name) + '</h2><div class="grid">' + x.items.map(function (it, j) { return card(it, k === 0 && j < 4); }).join('') + '</div></section>';
       }).join('') + '</main><footer class="foot wrap"><b>Кафе «Австралия» · ' + esc(s.halalText) + '</b>' + contacts() +
       (D.items.some(function (i) { return i.demo && visible(i); }) ? '<span>Часть фотографий показана для примера, подача может отличаться.</span>' : '') + '</footer><div id="bar"></div>';
