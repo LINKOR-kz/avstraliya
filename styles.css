@@ -100,3 +100,6 @@ section.cat{padding-top:26px;scroll-margin-top:148px}
 .home .go{grid-template-columns:1fr 1fr;max-width:780px}}
 @media(max-width:350px){.mode button{padding:9px 11px}.card .p{flex-direction:column;align-items:stretch}.step{justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* строка до полной оплаты: удалить вместе с #unpaid в index.html */
+#unpaid{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:4px 12px calc(4px + env(safe-area-inset-bottom));background:#0a0f0c;color:#93a097;font-size:12.5px;line-height:18px;text-align:center;pointer-events:none}
+.bar{bottom:calc(26px + env(safe-area-inset-bottom));padding-bottom:8px}.veil{bottom:calc(26px + env(safe-area-inset-bottom))}.home{padding-bottom:50px}.sheet{max-height:calc(94svh - 26px)}
